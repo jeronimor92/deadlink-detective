@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Deadlink Detective — Icon Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f3f4f6;
+      padding: 40px 32px;
+      color: #111827;
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .sub { font-size: 14px; color: #6b7280; margin-bottom: 32px; line-height: 1.6; }
+    code { background: #e5e7eb; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+    .row { display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .size-label { font-size: 12px; color: #6b7280; }
+    .dl-btn {
+      display: inline-block;
+      padding: 6px 14px;
+      background: #2563eb;
+      color: white;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .dl-btn:hover { background: #1d4ed8; }
+    .instructions {
+      margin-top: 36px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-size: 14px;
+      line-height: 1.8;
+      max-width: 540px;
+    }
+    .instructions ol { padding-left: 20px; color: #374151; }
+    .instructions li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Deadlink Detective — Icon Generator</h1>
+  <p class="sub">
+    Download the three icons below and save them inside the <code>icons/</code> folder<br>
+    next to this file, keeping the exact filenames shown.
+  </p>
+
+  <div class="row" id="row"></div>
+
+  <div class="instructions">
+    <ol>
+      <li>Download each icon using the buttons above.</li>
+      <li>Move the three PNG files into the <code>icons/</code> folder.</li>
+      <li>Go to <code>chrome://extensions</code> and reload the extension.</li>
+    </ol>
+  </div>
+
+  <script>
+    function drawIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const s = size;
+
+      // ── Rounded rectangle background ──────────────────────────────
+      const r = s * 0.19;
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.arcTo(s, 0, s, s, r);
+      ctx.arcTo(s, s, 0, s, r);
+      ctx.arcTo(0, s, 0, 0, r);
+      ctx.arcTo(0, 0, s, 0, r);
+      ctx.closePath();
+
+      // Gradient fill: dark blue top-left → bright blue bottom-right
+      const grad = ctx.createLinearGradient(0, 0, s, s);
+      grad.addColorStop(0, '#1e40af');
+      grad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // ── Magnifying glass ──────────────────────────────────────────
+      const lw  = Math.max(1.5, s * 0.095);
+      const cx  = s * 0.40;
+      const cy  = s * 0.37;
+      const gr  = s * 0.20;
+      const ang = (Math.PI / 180) * 43;
+
+      // Lens circle
+      ctx.beginPath();
+      ctx.arc(cx, cy, gr, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = lw;
+      ctx.stroke();
+
+      // Handle
+      const hx1 = cx + Math.cos(ang) * (gr + lw * 0.4);
+      const hy1 = cy + Math.sin(ang) * (gr + lw * 0.4);
+      const hx2 = cx + Math.cos(ang) * (gr + s * 0.30);
+      const hy2 = cy + Math.sin(ang) * (gr + s * 0.30);
+      ctx.beginPath();
+      ctx.moveTo(hx1, hy1);
+      ctx.lineTo(hx2, hy2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // ── Red broken indicator (48 px and up) ──────────────────────
+      if (size >= 48) {
+        const dx = s * 0.695;
+        const dy = s * 0.695;
+        const dr = s * 0.155;
+
+        // Shadow / depth ring
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr + s * 0.02, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.20)';
+        ctx.fill();
+
+        // Red circle
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+
+        // White X
+        const xs = dr * 0.48;
+        const xlw = Math.max(1, s * 0.048);
+        ctx.beginPath();
+        ctx.moveTo(dx - xs, dy - xs);
+        ctx.lineTo(dx + xs, dy + xs);
+        ctx.moveTo(dx + xs, dy - xs);
+        ctx.lineTo(dx - xs, dy + xs);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = xlw;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      return canvas;
+    }
+
+    const sizes = [16, 48, 128];
+    const row = document.getElementById('row');
+
+    sizes.forEach(size => {
+      const canvas = drawIcon(size);
+
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const label = document.createElement('div');
+      label.className = 'size-label';
+      label.textContent = `icon${size}.png  ·  ${size}×${size}`;
+
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `icon${size}.png`;
+      link.className = 'dl-btn';
+      link.textContent = 'Download';
+
+      card.appendChild(canvas);
+      card.appendChild(label);
+      card.appendChild(link);
+      row.appendChild(card);
+    });
+  </script>
+</body>
+</html>
